@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Jabodetabek: Jakarta, Bogor, Depok, Tangerang, Bekasi</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background-color: #f4f6f9;
+        }
+        h2 {
+            margin: 0 0 12px 0;
+            color: #1f2937;
+        }
+        .container {
+            display: flex;
+            gap: 14px;
+            align-items: stretch;
+        }
+        #map {
+            flex: 1;
+            height: 520px;
+            border: 2px solid #2b6cb0;
+            border-radius: 6px;
+        }
+        .sidebar {
+            width: 190px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+        .sidebar h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #1e293b;
+        }
+        .btn-kota {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-kota:hover {
+            background: #e2e8f0;
+        }
+        .btn-semua {
+            margin-top: 8px;
+            background: #eff6ff;
+            border-color: #93c5fd;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Peta Jabodetabek: Jakarta, Bogor, Depok, Tangerang, Bekasi</h2>
+
+    <div class="container">
+        <div id="map"></div>
+        <div class="sidebar">
+            <h3>Pilih kota</h3>
+            <button class="btn-kota" onclick="fokusKota('Jakarta')">Jakarta</button>
+            <button class="btn-kota" onclick="fokusKota('Bogor')">Bogor</button>
+            <button class="btn-kota" onclick="fokusKota('Depok')">Depok</button>
+            <button class="btn-kota" onclick="fokusKota('Tangerang')">Tangerang</button>
+            <button class="btn-kota" onclick="fokusKota('Bekasi')">Bekasi</button>
+            <button class="btn-kota btn-semua" onclick="tampilkanSemua()">Tampilkan semua</button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map').setView([-6.4025, 106.7942], 10);
+
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri'
+        }).addTo(map);
+
+        var dataKota = {
+            "Jakarta":   { coords: [-6.2088, 106.8456], zoom: 12, info: "<b>Jakarta</b><br>DKI Jakarta" },
+            "Bogor":     { coords: [-6.5971, 106.8060], zoom: 12, info: "<b>Bogor</b><br>Jawa Barat" },
+            "Depok":     { coords: [-6.4025, 106.7942], zoom: 12, info: "<b>Depok</b><br>Jawa Barat" },
+            "Tangerang": { coords: [-6.1783, 106.6319], zoom: 12, info: "<b>Tangerang</b><br>Banten" },
+            "Bekasi":    { coords: [-6.2383, 106.9756], zoom: 12, info: "<b>Bekasi</b><br>Jawa Barat" }
+        };
+
+        var markers = {};
+        var group = L.featureGroup();
+
+        for (var nama in dataKota) {
+            var item = dataKota[nama];
+            var marker = L.marker(item.coords).bindPopup(item.info);
+            marker.bindTooltip(nama, { permanent: true, direction: 'right', offset: [8, 0] });
+            marker.addTo(group);
+            markers[nama] = marker;
+        }
+
+        group.addTo(map);
+        map.fitBounds(group.getBounds().pad(0.15));
+
+        function fokusKota(nama) {
+            var item = dataKota[nama];
+            if (!item) return;
+            map.setView(item.coords, item.zoom);
+            markers[nama].openPopup();
+        }
+
+        function tampilkanSemua() {
+            map.fitBounds(group.getBounds().pad(0.15));
+        }
+    </script>
+</body>
+</html>
